@@ -1,6 +1,10 @@
 # LLMEnglish
 
+![LLMEnglish](docs/img/hero.png)
+
 AI-powered English speaking practice app built with React, Vite, and Supabase.
+
+![LLMEnglish speaking session, live feedback, and progress tracking](docs/img/workflow.gif)
 
 ## What is versioned
 
