@@ -1,7 +1,9 @@
-import { KeyRound } from 'lucide-react';
+import { useState } from 'react';
+import { KeyRound, RefreshCw } from 'lucide-react';
 import { Input } from '../../ui/Input';
 import { Select } from '../../ui/Select';
 import { cn } from '../../../utils/cn';
+import { fetchLiveProviderModels, type ProviderPreset } from '../../../services/providerModelDiscovery';
 
 export interface ApiKeysSectionProps {
   isDevMode: boolean;
@@ -34,6 +36,54 @@ export function ApiKeysSection({
   onVertexProjectIdChange,
   onVertexRegionChange,
 }: ApiKeysSectionProps) {
+  const [liveStatus, setLiveStatus] = useState<Partial<Record<ProviderPreset, { loading?: boolean; count?: number; error?: string }>>>({});
+
+  async function refreshProvider(preset: ProviderPreset, apiKey: string) {
+    setLiveStatus(prev => ({ ...prev, [preset]: { loading: true } }));
+    try {
+      const result = await fetchLiveProviderModels({ preset, baseUrl: '', apiKey });
+      try {
+        localStorage.setItem(`el_live_models_${preset}`, JSON.stringify(result));
+      } catch {
+        // Ignore storage quota errors.
+      }
+      setLiveStatus(prev => ({ ...prev, [preset]: { count: result.models.length } }));
+    } catch (error) {
+      setLiveStatus(prev => ({
+        ...prev,
+        [preset]: { error: error instanceof Error ? error.message : 'Failed to load models' },
+      }));
+    }
+  }
+
+  function renderLiveAction(preset: ProviderPreset, apiKey: string) {
+    const state = liveStatus[preset];
+    return (
+      <div className="flex items-center justify-between gap-2 -mt-2 text-xs">
+        <span className={cn('text-muted-foreground', state?.error && 'text-destructive')}>
+          {state?.loading
+            ? 'Loading live models…'
+            : state?.error
+              ? state.error
+              : state?.count !== undefined
+                ? `Live · ${state.count} models`
+                : preset === 'openrouter'
+                  ? 'Public list works without key'
+                  : 'Refresh to fetch live models'}
+        </span>
+        <button
+          type="button"
+          disabled={Boolean(state?.loading) || (preset !== 'openrouter' && !apiKey.trim())}
+          onClick={() => void refreshProvider(preset, apiKey)}
+          className="inline-flex items-center gap-1 text-primary hover:underline disabled:opacity-40 disabled:no-underline"
+        >
+          <RefreshCw size={12} className={cn(state?.loading && 'animate-spin')} />
+          Load models
+        </button>
+      </div>
+    );
+  }
+
   return (
     <section className="space-y-4">
       <div className="flex items-center gap-2">
@@ -63,6 +113,7 @@ export function ApiKeysSection({
             ? 'Carregada do arquivo .env'
             : 'Obtenha em platform.openai.com/api-keys'}
         />
+        {renderLiveAction('openai', openaiKey)}
         <Input
           label="Google Gemini API Key"
           type="password"
@@ -75,6 +126,7 @@ export function ApiKeysSection({
             ? 'Carregada do arquivo .env'
             : 'Obtenha em aistudio.google.com/apikey'}
         />
+        {renderLiveAction('gemini', geminiKey)}
         <Input
           label="Groq API Key"
           type="password"
@@ -87,6 +139,7 @@ export function ApiKeysSection({
             ? 'Carregada do arquivo .env'
             : 'Obtenha em console.groq.com'}
         />
+        {renderLiveAction('groq', groqKey)}
         <Input
           label="OpenRouter API Key"
           type="password"
@@ -99,6 +152,7 @@ export function ApiKeysSection({
             ? 'Carregada do arquivo .env'
             : 'Obtenha em openrouter.ai/keys'}
         />
+        {renderLiveAction('openrouter', openrouterKey)}
         <div className="pt-3 border-t border-border/50 space-y-3">
           <p className="text-sm font-medium text-foreground">Vertex AI (Google Cloud)</p>
           <p className="text-xs text-muted-foreground">No API key needed. Uses your Google Cloud project credentials.</p>
