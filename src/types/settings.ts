@@ -459,21 +459,21 @@ export function migrateModelConfig(config: Record<string, unknown>): ModelConfig
   // --- Image ---
   if (config.imageSource) {
     migrated.imageModel = (config.imageModel as string) || DEFAULT_MODEL_CONFIG.imageModel;
-    migrated.imageSource = config.imageSource as Source;
+    migrated.imageSource = config.imageSource as ModelConfig['imageSource'];
   } else if (config.imageProvider) {
     migrated.imageModel = (config.imageModel as string) || DEFAULT_MODEL_CONFIG.imageModel;
-    migrated.imageSource = providerToSource(config.imageProvider as string) as Source;
+    migrated.imageSource = providerToSource(config.imageProvider as string) as ModelConfig['imageSource'];
   }
 
   // --- Live ---
   if (config.liveSource) {
     migrated.liveModel = (config.liveModel as string) || DEFAULT_MODEL_CONFIG.liveModel;
     migrated.liveVoice = (config.liveVoice as string) || DEFAULT_MODEL_CONFIG.liveVoice;
-    migrated.liveSource = config.liveSource as Source;
+    migrated.liveSource = config.liveSource as ModelConfig['liveSource'];
   } else if (config.liveProvider) {
     migrated.liveModel = (config.liveModel as string) || DEFAULT_MODEL_CONFIG.liveModel;
     migrated.liveVoice = (config.liveVoice as string) || DEFAULT_MODEL_CONFIG.liveVoice;
-    migrated.liveSource = providerToSource(config.liveProvider as string) as Source;
+    migrated.liveSource = providerToSource(config.liveProvider as string) as ModelConfig['liveSource'];
   }
 
   // --- Fallbacks ---
@@ -505,10 +505,10 @@ export function migrateModelConfig(config: Record<string, unknown>): ModelConfig
 
   if (config.imageFallbackSource) {
     migrated.imageFallbackModel = config.imageFallbackModel as string | undefined;
-    migrated.imageFallbackSource = config.imageFallbackSource as Source;
+    migrated.imageFallbackSource = config.imageFallbackSource as ModelConfig['imageFallbackSource'];
   } else if (config.imageFallbackProvider) {
     migrated.imageFallbackModel = config.imageFallbackModel as string | undefined;
-    migrated.imageFallbackSource = providerToSource(config.imageFallbackProvider as string) as Source;
+    migrated.imageFallbackSource = providerToSource(config.imageFallbackProvider as string) as ModelConfig['imageFallbackSource'];
   }
 
   // --- Master per-role overrides (Phase 5) ---

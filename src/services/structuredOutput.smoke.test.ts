@@ -138,7 +138,7 @@ function buildOpenAICompatBody(model: string, schema: Record<string, unknown>) {
   };
 }
 
-function buildGeminiBody(model: string, schema: Record<string, unknown>) {
+function buildGeminiBody(_model: string, schema: Record<string, unknown>) {
   return {
     system_instruction: { parts: [{ text: SYS }] },
     contents: [{ role: 'user', parts: [{ text: USR }] }],
