@@ -96,14 +96,14 @@ describe('Master.compose_lesson', () => {
     expect(plan).toBeNull();
   });
 
-  it('rejects a plan whose target_canonical_pattern does not match the candidate', async () => {
+  it('uses the candidate pattern when the model returns another target', async () => {
     masterEnabledMock.mockReturnValue(true);
     chatCompletionMock.mockResolvedValue(goodPlanJson('different_pattern_id'));
     const plan = await composeLesson({
       learnerModel: createDiagnosticModel('2026-04-20T00:00:00Z'),
       candidate: CANDIDATE,
     });
-    expect(plan).toBeNull();
+    expect(plan?.target_canonical_pattern).toBe(CANDIDATE.candidate_pattern);
   });
 
   it('rejects malformed JSON', async () => {

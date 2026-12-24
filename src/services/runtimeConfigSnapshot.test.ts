@@ -23,10 +23,10 @@ describe('masterEnabled (env flag)', () => {
     vi.resetModules()
   })
 
-  it('defaults to false when VITE_MASTER_ENABLED is unset', async () => {
-    vi.stubEnv('VITE_MASTER_ENABLED', '')
+  it('defaults to true when VITE_MASTER_ENABLED is unset', async () => {
+    vi.stubEnv('VITE_MASTER_ENABLED', undefined)
     const mod = await freshModule()
-    expect(mod.masterEnabled()).toBe(false)
+    expect(mod.masterEnabled()).toBe(true)
   })
 
   it('returns true when VITE_MASTER_ENABLED is "true"', async () => {
@@ -47,10 +47,16 @@ describe('masterEnabled (env flag)', () => {
     expect(mod.masterEnabled()).toBe(true)
   })
 
-  it('returns false when VITE_MASTER_ENABLED has any other value', async () => {
-    vi.stubEnv('VITE_MASTER_ENABLED', 'maybe')
+  it.each(['false', '0', 'NO'])('disables Master for %s', async (value) => {
+    vi.stubEnv('VITE_MASTER_ENABLED', value)
     const mod = await freshModule()
     expect(mod.masterEnabled()).toBe(false)
+  })
+
+  it('keeps the default for an unknown value', async () => {
+    vi.stubEnv('VITE_MASTER_ENABLED', 'maybe')
+    const mod = await freshModule()
+    expect(mod.masterEnabled()).toBe(true)
   })
 })
 
@@ -65,7 +71,7 @@ describe('masterEnabled (per-user override)', () => {
   })
 
   it('per-user override true wins even when env flag is false', async () => {
-    vi.stubEnv('VITE_MASTER_ENABLED', '')
+    vi.stubEnv('VITE_MASTER_ENABLED', 'false')
     const mod = await freshModule()
     expect(mod.masterEnabled()).toBe(false)
 

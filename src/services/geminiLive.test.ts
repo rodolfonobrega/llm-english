@@ -227,7 +227,7 @@ describe('GeminiLiveSession', () => {
     workletNode.port.onmessage!({ data: { audio: pcmSamples.buffer } });
 
     expect(fakeSdkSession.sendRealtimeInput).toHaveBeenCalledWith({
-      media: { data: expect.any(String), mimeType: 'audio/pcm;rate=16000' },
+      audio: { data: "AADMDDTz", mimeType: 'audio/pcm;rate=16000' },
     });
   });
 

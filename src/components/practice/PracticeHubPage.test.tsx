@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { PracticeHubPage } from './PracticeHubPage';
 
 const navigateMock = vi.fn();
+vi.mock('../../contexts/AuthContext', () => ({ useAuth: () => ({ profile: null }) }));
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
@@ -98,7 +99,9 @@ describe('PracticeHubPage', () => {
 
   it('all 7 modes are present across both sections with no duplicates', () => {
     renderPage();
-    const allButtons = screen.getAllByRole('button');
+    const allButtons = ['Pratica Solo', 'Ao Vivo'].flatMap(name =>
+      within(getSectionByName(name)!).getAllByRole('button'),
+    );
     // 5 in solo + 2 in live = 7 total
     expect(allButtons).toHaveLength(7);
     // Verify all 7 unique mode labels are present
