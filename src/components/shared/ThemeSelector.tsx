@@ -52,5 +52,3 @@ export function ThemeSelector({ selected, onSelect }: ThemeSelectorProps) {
     </div>
   );
 }
-
-export { THEMES };

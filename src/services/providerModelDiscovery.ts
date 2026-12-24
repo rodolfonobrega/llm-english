@@ -194,6 +194,8 @@ export async function fetchLiveProviderModels(
     return { provider: preset || host || 'custom', live: true, fetchedAt: Date.now(), models: dedupeAndSort(models) };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
+    // The original cause may contain credentials, so expose only the sanitized message.
+    // eslint-disable-next-line preserve-caught-error
     throw new Error(redactSecret(message, apiKey));
   }
 }
